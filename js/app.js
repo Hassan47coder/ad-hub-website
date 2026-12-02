@@ -3,7 +3,42 @@ import {getPortfolio} from './supabase.js';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const whatsapp=`https://wa.me/${siteConfig.contact.phoneInternational}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`;
 $$('.js-whatsapp').forEach(a=>{a.href=whatsapp;a.target='_blank';a.rel='noopener'}); $$('.js-phone').forEach(a=>a.href=`tel:${siteConfig.contact.phoneDisplay}`); $('#year').textContent=new Date().getFullYear();
-services.forEach(([title,text],i)=>$('#servicesGrid').insertAdjacentHTML('beforeend',`<article class="service-card glass reveal"><div class="icon">${String(i+1).padStart(2,'0')}</div><h3>${title}</h3><p>${text}</p></article>`));
+let serviceIndex=0,serviceAnimating=false,servicePointer=null;
+function renderServiceDeck(){
+ const track=$('#servicesDeckTrack');if(!track)return;
+ const count=services.length;
+ track.innerHTML=[0,1,2].map(offset=>{
+  const index=(serviceIndex+offset)%count,[title,description]=services[index];
+  return `<article class="service-deck-card glass deck-position-${offset}" data-deck-offset="${offset}" aria-hidden="${offset!==0}">
+   <div class="service-deck-top"><span class="icon">${String(index+1).padStart(2,'0')}</span><span class="deck-index">SERVICE ${String(index+1).padStart(2,'0')}</span></div>
+   <div class="service-deck-copy"><h3>${title}</h3><p>${description}</p></div>
+   <div class="service-deck-bottom"><span>AD HUB · CAPABILITIES</span><span>↗</span></div>
+  </article>`;
+ }).join('');
+ $('#servicesCounter').textContent=`${String(serviceIndex+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
+}
+function moveServiceDeck(direction){
+ if(serviceAnimating||!services.length)return;
+ serviceAnimating=true;
+ const top=$('.service-deck-card.deck-position-0');
+ if(top)top.classList.add(direction>0?'deck-leave-next':'deck-leave-prev');
+ window.setTimeout(()=>{
+  serviceIndex=(serviceIndex+direction+services.length)%services.length;
+  renderServiceDeck();serviceAnimating=false;
+ },260);
+}
+$('#servicesNext').onclick=()=>moveServiceDeck(1);
+$('#servicesPrev').onclick=()=>moveServiceDeck(-1);
+const servicesDeck=$('#servicesDeckTrack');
+servicesDeck.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;servicePointer={x:e.clientX,y:e.clientY};});
+servicesDeck.addEventListener('pointerup',e=>{
+ if(!servicePointer)return;
+ const dx=e.clientX-servicePointer.x,dy=e.clientY-servicePointer.y;servicePointer=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<42)return;
+ moveServiceDeck((dx<0||dy<0)?1:-1);
+});
+servicesDeck.addEventListener('pointercancel',()=>servicePointer=null);
+renderServiceDeck();
 packages.forEach(p=>$('#pricingGrid').insertAdjacentHTML('beforeend',`<article class="price-card glass reveal ${p.featured?'featured':''}">${p.featured?'<span class="popular">Popular format</span>':''}<h3>${p.duration}</h3><div class="price">${p.price}</div><ul class="features">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul><a class="btn ${p.featured?'btn-primary':''}" target="_blank" rel="noopener" href="${whatsapp}">Choose Package</a></article>`));
 const trust=['24 Hours Guaranteed Delivery','Professional Cinematic Visuals','AI-Powered Production','Creative Storytelling','Professional Voice Over','Custom Business Advertisements','Flexible Video Durations','Direct WhatsApp Support']; trust.forEach(t=>$('#trustGrid').insertAdjacentHTML('beforeend',`<article class="service-card glass reveal" style="min-height:150px"><div class="icon">✦</div><h3>${t}</h3></article>`));
 testimonials.forEach(t=>$('#reviewsGrid').insertAdjacentHTML('beforeend',`<article class="review glass reveal"><div class="stars" aria-label="${t.rating} out of 5 stars">${'★'.repeat(t.rating)}</div><blockquote>“${t.text}”</blockquote><strong>${t.name}</strong><span class="muted">${t.business}</span>${t.demo?'<div class="sample">Sample placeholder — not a client claim</div>':''}</article>`));
