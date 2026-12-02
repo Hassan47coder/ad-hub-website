@@ -4,3 +4,20 @@
 
 /* Respect the HTML hidden attribute; component display rules must not override it. */
 .admin-page [hidden]{display:none!important}
+
+
+/* Mobile login layout hardening */
+.admin-page .auth-card{min-width:0;width:100%;max-width:470px}
+.admin-page #loginForm{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.admin-page #loginForm label{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;gap:9px}
+.admin-page #loginForm input{display:block;width:100%;max-width:100%;min-width:0}
+.admin-page .auth-layout,.admin-page .auth-intro{min-width:0}
+@media(max-width:600px){
+ .admin-page .admin-nav{height:auto;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px}
+ .admin-page .admin-nav>div{display:flex;gap:8px;flex-wrap:wrap}
+ .admin-page .admin-nav .btn{min-height:40px;padding:0 12px;font-size:.8rem}
+ .admin-page .auth-layout{grid-template-columns:minmax(0,1fr);gap:22px}
+ .admin-page .auth-intro h1{font-size:clamp(2.5rem,12vw,3.25rem)}
+ .admin-page .auth-card{padding:24px 18px}
+ .admin-page .auth-points{gap:8px}
+}
