@@ -1,4 +1,4 @@
-import {siteConfig,services,packages,testimonials} from './config.js';
+import {siteConfig,services,packages} from './config.js';
 import {getPortfolio,getPublicReviews,submitReview} from './supabase.js';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const whatsapp=`https://wa.me/${siteConfig.contact.phoneInternational}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`;
