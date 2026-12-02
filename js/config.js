@@ -45,7 +45,7 @@ export const fallbackVideos = [
   {id:'demo-6',title:'Business Video Placeholder',category:'Corporate / Business',description:'Replace this demo entry with an actual Ad Hub project.',thumbnail_url:'./assets/poster.svg',video_url:'',featured:true,is_demo:true}
 ];
 export const testimonials = [
-  {name:'Client name',business:'Business name',text:'Add a verified client review here.',rating:5,demo:true},
-  {name:'Client name',business:'Business name',text:'Replace this sample with genuine feedback after client approval.',rating:5,demo:true},
-  {name:'Client name',business:'Business name',text:'This testimonial is an editable placeholder.',rating:5,demo:true}
+  {name:'Sample Review 01',business:'Demo placeholder',text:'Yahan apne asli client ka feedback add karein. Ad Hub ki service aur final video ke bare mein unki apni rai publish karein.',rating:5,demo:true},
+  {name:'Sample Review 02',business:'Demo placeholder',text:'Yeh sirf sample text hai. Client ki ijazat aur tasdeeq ke baad unka original review yahan lagaya jayega.',rating:5,demo:true},
+  {name:'Sample Review 03',business:'Demo placeholder',text:'Apne customer ka verified tajurba yahan Roman Urdu mein share karein, taake naye clients ko asal feedback mil sake.',rating:5,demo:true}
 ];
