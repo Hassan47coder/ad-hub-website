@@ -46,3 +46,25 @@ body:before{background:radial-gradient(700px 420px at 50% 0%,rgba(139,92,246,.12
 @media(max-width:650px){.hero h1{font-size:clamp(3.2rem,15vw,4.5rem)}.showreel{aspect-ratio:4/3}.hero-note{flex-wrap:wrap}.float-card{top:16px}}
 
 .hero h1 .headline-accent{display:inline;font-size:inherit;letter-spacing:inherit;color:#d7b779;text-transform:none;margin:0;font-style:normal}
+
+/* Premium light theme: warm ivory, soft lilac and restrained champagne accents. */
+:root{--bg:#f6f4f0;--surface:#ffffff;--surface2:#f0edf5;--text:#252235;--muted:#706b7b;--line:rgba(77,62,105,.15);--shadow:0 22px 65px rgba(53,42,74,.10)}
+body{color:var(--text);background:radial-gradient(ellipse at 82% 0%,rgba(190,168,235,.22),transparent 36%),radial-gradient(ellipse at 8% 34%,rgba(222,196,145,.17),transparent 30%),#f6f4f0}
+body:before{opacity:.35;background:radial-gradient(700px 420px at 50% 0%,rgba(178,153,221,.18),transparent 70%),radial-gradient(520px 420px at 100% 65%,rgba(212,175,103,.12),transparent 68%)}
+.nav,.nav.scrolled{background:rgba(250,249,247,.88);border-color:rgba(77,62,105,.12);box-shadow:0 8px 30px rgba(40,30,60,.05)}
+.nav-links a,.brand{color:#332d43}.nav-links a:hover{color:#7652b4}
+.glass,.service-card,.price-card,.review,.delivery,.contact-card,.cta,.process{background:rgba(255,255,255,.78);border-color:rgba(91,75,117,.15);box-shadow:var(--shadow);color:var(--text)}
+.hero-copy,.section-head p,.muted,.review blockquote,.service-deck-copy p{color:#6e6878}
+.hero h1,.section-head h2,.split h2,.service-deck-copy h3{color:#29243a}
+.hero h1 .headline-accent{color:#8662bb}.eyebrow{color:#8565ae}.eyebrow:before{background:linear-gradient(90deg,#c7a86d,#9674c4)}
+.service-deck-card{background:linear-gradient(145deg,#fff,#f0ebf7);border-color:rgba(119,91,158,.2);box-shadow:0 24px 65px rgba(60,43,88,.13)}
+.service-deck-copy h3{color:#302743}.service-deck-copy p,.deck-index,.service-deck-bottom,.deck-counter,.deck-hint{color:#766c86}
+.deck-control{color:#5a4777;border-color:rgba(119,91,158,.3);background:#f5f0fb}.deck-next{color:#fff;background:linear-gradient(135deg,#9a7ac5,#7453a7)}
+.nav-links{background:rgba(250,249,247,.97)}.work-info h3,.price-card h3,.review strong{color:#302a40}
+.chip{color:#5f566e;border-color:rgba(77,62,105,.18);background:#fff}.chip.active,.chip:hover{color:#65449a;background:#eee7f8}
+.footer{border-color:var(--line)}.footer a,.footer p{color:#716a7b}.footer a:hover{color:#7652b4}
+.modal{background:rgba(37,31,49,.55)}.modal-panel{background:#fff;color:#2c263a;border-color:var(--line)}.close{background:#f1edf6;color:#4c4160}
+.notice{background:#f1edf8;color:#5c4a76;border-color:rgba(119,91,158,.2)}
+.showreel-inner{background:#e9e3ef}.float-card{background:rgba(255,255,255,.92);color:#342b46;border-color:rgba(119,91,158,.2)}
+.review-form-card{display:grid;grid-template-columns:.8fr 1.2fr;gap:36px;margin-top:34px;padding:32px;border-radius:22px}.review-form{display:grid;gap:14px}.review-form label{font-weight:700;font-size:.88rem}.review-form input,.review-form textarea{width:100%;margin-top:7px;padding:13px 14px;border-radius:11px;border:1px solid rgba(77,62,105,.2);background:#fff;color:#302a40;font:inherit}.rating-picker{display:flex;gap:8px}.rating-picker button{border:0;background:#eeeaf3;color:#b5aebd;border-radius:9px;padding:7px 12px;font-size:1.45rem;cursor:pointer}.rating-picker button.selected{color:#d09c38;background:#fff5dd}.review-status{color:#5f4b7a;font-size:.9rem;min-height:1.2em}.reviews .stars{color:#d09c38}
+@media(max-width:650px){.review-form-card{grid-template-columns:1fr;padding:22px;gap:18px}}

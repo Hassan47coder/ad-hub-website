@@ -1,5 +1,5 @@
-import {siteConfig,services,packages,testimonials} from './config.js';
-import {getPortfolio} from './supabase.js';
+import {siteConfig,services,packages} from './config.js';
+import {getPortfolio,getPublicReviews,submitReview} from './supabase.js';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const whatsapp=`https://wa.me/${siteConfig.contact.phoneInternational}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`;
 $$('.js-whatsapp').forEach(a=>{a.href=whatsapp;a.target='_blank';a.rel='noopener'}); $$('.js-phone').forEach(a=>a.href=`tel:${siteConfig.contact.phoneDisplay}`); $('#year').textContent=new Date().getFullYear();
@@ -41,7 +41,15 @@ servicesDeck.addEventListener('pointercancel',()=>servicePointer=null);
 renderServiceDeck();
 packages.forEach(p=>$('#pricingGrid').insertAdjacentHTML('beforeend',`<article class="price-card glass reveal ${p.featured?'featured':''}">${p.featured?'<span class="popular">Popular format</span>':''}<h3>${p.duration}</h3><div class="price">${p.price}</div><ul class="features">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul><a class="btn ${p.featured?'btn-primary':''}" target="_blank" rel="noopener" href="${whatsapp}">Choose Package</a></article>`));
 const trust=['24 Hours Guaranteed Delivery','Professional Cinematic Visuals','AI-Powered Production','Creative Storytelling','Professional Voice Over','Custom Business Advertisements','Flexible Video Durations','Direct WhatsApp Support']; trust.forEach(t=>$('#trustGrid').insertAdjacentHTML('beforeend',`<article class="service-card glass reveal" style="min-height:150px"><div class="icon">✦</div><h3>${t}</h3></article>`));
-testimonials.forEach(t=>$('#reviewsGrid').insertAdjacentHTML('beforeend',`<article class="review glass reveal"><div class="stars" aria-label="${t.rating} out of 5 stars">${'★'.repeat(t.rating)}</div><blockquote>“${t.text}”</blockquote><strong>${t.name}</strong><span class="muted">${t.business}</span>${t.demo?'<div class="sample">Sample placeholder — not a client claim</div>':''}</article>`));
+async function renderPublicReviews(){
+ const grid=$('#reviewsGrid');
+ try{const reviews=await getPublicReviews();grid.innerHTML=reviews.map(r=>`<article class="review glass reveal"><div class="stars" aria-label="${r.rating} out of 5 stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><blockquote>“${esc(r.review_text)}”</blockquote><strong>${esc(r.name)}</strong><span class="muted">${esc(r.business||'')}</span></article>`).join('')||'<div class="notice">No published reviews yet. Be the first to share your experience.</div>';observeReveals(grid)}catch(error){grid.innerHTML='<div class="notice">Client reviews are temporarily unavailable.</div>';console.error(error)}
+}
+renderPublicReviews();
+const reviewForm=$('#reviewForm');
+if(reviewForm){let chosenRating=5;const ratingInput=$('#reviewRating');$$('[data-rating]').forEach(b=>b.addEventListener('click',()=>{chosenRating=Number(b.dataset.rating);ratingInput.value=chosenRating;$$('[data-rating]').forEach(x=>{x.classList.toggle('selected',Number(x.dataset.rating)<=chosenRating);x.setAttribute('aria-pressed',String(Number(x.dataset.rating)===chosenRating))})}));
+ reviewForm.addEventListener('submit',async e=>{e.preventDefault();const button=$('#submitReview');const status=$('#reviewStatus');button.disabled=true;button.textContent='Submitting…';status.textContent='';try{await submitReview({name:$('#reviewName').value.trim(),business:$('#reviewBusiness').value.trim(),review_text:$('#reviewText').value.trim(),rating:chosenRating});reviewForm.reset();chosenRating=5;ratingInput.value='5';$$('[data-rating]').forEach(x=>x.classList.toggle('selected',Number(x.dataset.rating)<=5));status.textContent='Thank you! Your review has been submitted and will appear after approval.'}catch(error){status.textContent=error.message}finally{button.disabled=false;button.textContent='Submit Review'}})}
+
 Object.entries(siteConfig.social).filter(([,url])=>url).forEach(([name,url])=>$('#socialLinks').insertAdjacentHTML('beforeend',`<a href="${url}" target="_blank" rel="noopener">${name}</a>`));
 let state={categories:[],videos:[],active:'Featured'};
 const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
