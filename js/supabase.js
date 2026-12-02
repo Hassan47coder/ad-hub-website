@@ -55,7 +55,7 @@ export const deleteCategory = id => authed(`/rest/v1/categories?id=eq.${encodeUR
 export const saveVideo = video => video.id
   ? authed(`/rest/v1/videos?id=eq.${encodeURIComponent(video.id)}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({...video,id:undefined})})
   : authed('/rest/v1/videos',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(video)});
-export const deleteVideo = id => authed(`/rest/v1/videos?id=eq.${encodeURIComponent(id)}`,{method:'DELETE'});
+export const deleteVideo = async id => { const rows=await authed(`/rest/v1/videos?id=eq.${encodeURIComponent(id)}&select=id,title`,{method:'DELETE',headers:{Prefer:'return=representation'}}); if(!Array.isArray(rows)||rows.length===0) throw new Error('Supabase ne video delete nahi ki. Admin DELETE permission / RLS policy check karni hogi, ya video record nahi mila.'); return rows[0]; };
 export async function uploadFile(file,bucket){
   const session=await getValidSession();
   const isThumbnail=bucket===cfg.thumbnailBucket;
