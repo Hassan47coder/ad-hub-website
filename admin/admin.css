@@ -78,3 +78,14 @@
  .admin-page:has(#login:not([hidden])) #logout{display:none!important}
 }
 
+
+
+/* Correct login markup: #login itself is the auth card (not an auth-layout wrapper). */
+.admin-page #login.auth-card{display:block;width:min(470px,100%);max-width:470px;margin:48px auto;padding:36px 32px;box-sizing:border-box}
+.admin-page #loginForm{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;width:100%!important;margin-top:24px!important}
+.admin-page #loginForm label{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;gap:8px!important}
+.admin-page #loginForm input{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;height:50px}
+.admin-page #loginForm button[type="submit"]{display:block;width:100%;min-height:52px}
+.admin-page #loginForm .error{display:block;width:100%;margin:0}
+.admin-page #logout[hidden]{display:none!important}
+@media(max-width:600px){.admin-page #login.auth-card{width:100%;max-width:none;margin:24px auto;padding:26px 20px}.admin-page .admin-shell{margin-top:24px}}
