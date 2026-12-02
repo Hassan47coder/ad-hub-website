@@ -4,7 +4,14 @@ export const isConfigured = () => Boolean(cfg.url && cfg.anonKey);
 const baseUrl = () => cfg.url.replace(/\/+$/, '');
 const headers = (token, extra={}) => ({apikey:cfg.anonKey,Authorization:`Bearer ${token || cfg.anonKey}`,'Content-Type':'application/json',...extra});
 async function api(path, options={}) {
-  const res = await fetch(`${baseUrl()}${path}`, options);
+  let res;
+  try {
+    const timeoutSignal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
+    res = await fetch(`${baseUrl()}${path}`, {...options, ...(options.signal || !timeoutSignal ? {} : {signal:timeoutSignal})});
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new Error('Supabase se response 15 seconds mein nahi aaya. Network ya Supabase service check karein.');
+    throw new Error('Supabase connection failed: ' + (error?.message || 'Network error'));
+  }
   const body = res.status === 204 ? null : await res.json().catch(()=>null);
   if (!res.ok) throw new Error(body?.message || body?.error_description || `Request failed (${res.status})`);
   return body;
