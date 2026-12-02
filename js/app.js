@@ -19,7 +19,39 @@ function openVideo(v){if(!v)return;$('#videoTitle').textContent=v.title;$('#vide
 function openCollection(category){$('#modalTitle').textContent=category==='All'?'Complete Portfolio':category;const vids=category==='All'?state.videos:state.videos.filter(v=>v.category===category);$('#modalGrid').innerHTML=vids.map(card).join('')||'<div class="notice">No videos in this collection yet.</div>';bindCards($('#modalGrid'));openModal('#portfolioModal')}
 function openModal(s){$(s).classList.add('open');document.body.style.overflow='hidden'}function closeAll(){$$('.modal').forEach(m=>m.classList.remove('open'));document.body.style.overflow=''}
 $('#portfolioFilters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;state.active=b.dataset.filter;render();if(state.active!=='Featured')openCollection(state.active)};$('#viewAll').onclick=()=>openCollection('All');$$('[data-close]').forEach(b=>b.onclick=closeAll);$$('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)closeAll()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-function setHeroShowreel(){const featured=state.videos.find(v=>v.featured&&v.video_url)||state.videos.find(v=>v.video_url);const host=$('#heroShowreel');if(!host)return;const poster=featured?.thumbnail_url||'./assets/poster.svg';if(featured?.video_url){const video=document.createElement('video');video.className='hero-showreel-video';video.src=featured.video_url;video.poster=poster;video.autoplay=true;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label',featured.title+' featured video');const image=host.querySelector('img');if(image)image.replaceWith(video);$('#heroVideoTitle').textContent=featured.title;host.dataset.featuredVideo=String(featured.id);video.addEventListener('loadedmetadata',()=>{host.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;host.style.height='auto';video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`});video.play().catch(()=>{});const sound=$('#heroSoundToggle');sound.hidden=false;sound.textContent='Unmute sound';sound.setAttribute('aria-pressed','false');sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'Unmute sound':'Mute sound';sound.setAttribute('aria-pressed',String(!video.muted));if(!video.muted)video.play().catch(()=>{})}}else{$('#heroVideoTitle').textContent='Upload your first video from the admin panel';host.dataset.featuredVideo='';$('#heroSoundToggle').hidden=true}}
+function setHeroShowreel(){
+  const featured=state.videos.find(v=>v.featured&&v.video_url)||state.videos.find(v=>v.video_url);
+  const host=$('#heroShowreel');
+  if(!host)return;
+  const sound=$('#heroSoundToggle');
+  const poster=featured?.thumbnail_url||'./assets/poster.svg';
+  if(featured?.video_url){
+    const video=document.createElement('video');
+    video.className='hero-showreel-video';
+    video.src=featured.video_url;
+    video.poster=poster;
+    video.autoplay=true;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='auto';
+    video.setAttribute('autoplay','');video.setAttribute('muted','');video.setAttribute('playsinline','');
+    video.setAttribute('aria-label',featured.title+' featured video preview');
+    const image=host.querySelector('img');
+    if(image)image.replaceWith(video);else host.prepend(video);
+    $('#heroVideoTitle').textContent=featured.title;
+    host.dataset.featuredVideo=String(featured.id);
+    video.addEventListener('loadedmetadata',()=>{host.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;host.style.height='auto';video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`},{once:true});
+    const startPreview=()=>{if(!document.hidden&&video.paused)video.play().catch(()=>{});};
+    video.addEventListener('canplay',startPreview,{once:true});
+    video.addEventListener('error',()=>console.warn('Hero preview video could not be loaded:',featured.title),{once:true});
+    video.load();startPreview();
+    document.addEventListener('visibilitychange',startPreview);
+    video.addEventListener('click',()=>openVideo(featured));
+    sound.hidden=false;sound.textContent='Unmute sound';sound.setAttribute('aria-pressed','false');
+    sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'Unmute sound':'Mute sound';sound.setAttribute('aria-pressed',String(!video.muted));if(!video.muted)video.play().catch(()=>{});};
+  }else{
+    $('#heroVideoTitle').textContent='Upload your first video from the admin panel';
+    host.dataset.featuredVideo='';
+    sound.hidden=true;
+  }
+}
 $('[data-open-showreel]').onclick=()=>{const id=$('#heroShowreel')?.dataset.featuredVideo;const first=state.videos.find(v=>String(v.id)===id)||state.videos.find(v=>v.featured&&v.video_url)||state.videos.find(v=>v.video_url);if(first)openVideo(first);else{$('#videoTitle').textContent='Ad Hub · Best Creation';$('#videoContent').innerHTML='<div class="video-frame" style="display:grid;place-items:center"><div class="notice">Your featured video will appear here as soon as you upload it in the admin panel.</div></div>';openModal('#videoModal')}};
 const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>20));$('.menu-btn').onclick=()=>$('.nav-links').classList.toggle('open');$$('.nav-links a').forEach(a=>a.onclick=()=>$('.nav-links').classList.remove('open'));
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});function observeReveals(root=document){root.querySelectorAll('.reveal').forEach(el=>observer.observe(el))}function bindVideoRatios(root=document){$('.card-video',root).forEach(video=>video.addEventListener('loadedmetadata',()=>{video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;video.closest('.thumb').style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`},{once:true}))}observeReveals();
