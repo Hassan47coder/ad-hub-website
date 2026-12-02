@@ -80,3 +80,16 @@ export async function deleteUploadedFile(url){
   const res=await fetch(`${baseUrl()}/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`,{method:'DELETE',headers:{apikey:cfg.anonKey,Authorization:`Bearer ${session.access_token}`}});
   if(!res.ok&&res.status!==404) throw new Error((await res.json().catch(()=>({}))).message||'Stored file cleanup failed');
 }
+
+// Client reviews: public visitors can submit pending reviews; only approved reviews are public.
+export async function getPublicReviews(){
+ if(!isConfigured()) return [];
+ return api('/rest/v1/reviews?select=id,name,business,review_text,rating,created_at&status=eq.approved&order=created_at.desc',{headers:headers()});
+}
+export async function submitReview(review){
+ if(!isConfigured()) throw new Error('Reviews are temporarily unavailable. Please try again later.');
+ return api('/rest/v1/reviews',{method:'POST',headers:headers(null,{Prefer:'return=representation'}),body:JSON.stringify(review)});
+}
+export const adminReviews = () => authed('/rest/v1/reviews?select=*&order=created_at.desc');
+export const updateReview = (id,review) => authed('/rest/v1/reviews?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(review)});
+export const deleteReview = id => authed('/rest/v1/reviews?id=eq.'+encodeURIComponent(id),{method:'DELETE'});
