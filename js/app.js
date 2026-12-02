@@ -3,17 +3,17 @@ import {getPortfolio,getPublicReviews,submitReview} from './supabase.js';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const whatsapp=`https://wa.me/${siteConfig.contact.phoneInternational}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`;
 $$('.js-whatsapp').forEach(a=>{a.href=whatsapp;a.target='_blank';a.rel='noopener'}); $$('.js-phone').forEach(a=>a.href=`tel:${siteConfig.contact.phoneDisplay}`); $('#year').textContent=new Date().getFullYear();
-let serviceIndex=0,serviceAnimating=false,servicePointer=null;
+let serviceIndex=0,serviceAnimating=false,servicePointer=null,suppressServiceClick=false;
 function renderServiceDeck(){
  const track=$('#servicesDeckTrack');if(!track)return;
  const count=services.length;
  track.innerHTML=[0,1,2].map(offset=>{
   const index=(serviceIndex+offset)%count,[title,description]=services[index];
-  return `<article class="service-deck-card glass deck-position-${offset}" data-deck-offset="${offset}" aria-hidden="${offset!==0}">
+  return `<a class="service-deck-card glass deck-position-${offset}" href="${whatsapp}" target="_blank" rel="noopener" data-deck-offset="${offset}" aria-label="Discuss ${esc(title)} with Ad Hub on WhatsApp">
    <div class="service-deck-top"><span class="icon">${String(index+1).padStart(2,'0')}</span><span class="deck-index">SERVICE ${String(index+1).padStart(2,'0')}</span></div>
    <div class="service-deck-copy"><h3>${title}</h3><p>${description}</p></div>
-   <div class="service-deck-bottom"><span>AD HUB · CAPABILITIES</span><span>↗</span></div>
-  </article>`;
+   <div class="service-deck-bottom"><span>AD HUB · DISCUSS ON WHATSAPP</span><span>↗</span></div>
+  </a>`;
  }).join('');
  $('#servicesCounter').textContent=`${String(serviceIndex+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
 }
@@ -35,9 +35,11 @@ servicesDeck.addEventListener('pointerup',e=>{
  if(!servicePointer)return;
  const dx=e.clientX-servicePointer.x,dy=e.clientY-servicePointer.y;servicePointer=null;
  if(Math.max(Math.abs(dx),Math.abs(dy))<42)return;
+ suppressServiceClick=true;
  moveServiceDeck((dx<0||dy<0)?1:-1);
 });
 servicesDeck.addEventListener('pointercancel',()=>servicePointer=null);
+servicesDeck.addEventListener('click',e=>{if(suppressServiceClick){e.preventDefault();e.stopPropagation();suppressServiceClick=false;}},true);
 renderServiceDeck();
 packages.forEach(p=>$('#pricingGrid').insertAdjacentHTML('beforeend',`<article class="price-card glass reveal ${p.featured?'featured':''}">${p.featured?'<span class="popular">Popular format</span>':''}<h3>${p.duration}</h3><div class="price">${p.price}</div><ul class="features">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul><a class="btn ${p.featured?'btn-primary':''}" target="_blank" rel="noopener" href="${whatsapp}">Choose Package</a></article>`));
 const trust=['24 Hours Guaranteed Delivery','Professional Cinematic Visuals','AI-Powered Production','Creative Storytelling','Professional Voice Over','Custom Business Advertisements','Flexible Video Durations','Direct WhatsApp Support']; trust.forEach(t=>$('#trustGrid').insertAdjacentHTML('beforeend',`<article class="service-card glass reveal" style="min-height:150px"><div class="icon">✦</div><h3>${t}</h3></article>`));
@@ -82,11 +84,12 @@ function setHeroShowreel(){
     host.dataset.featuredVideo=String(featured.id);
     video.addEventListener('loadedmetadata',()=>{host.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;host.style.height='auto';video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`},{once:true});
     const startPreview=()=>{if(!document.hidden&&video.paused)video.play().catch(()=>{});};
+    video.addEventListener('playing',()=>{const playButton=host.querySelector('[data-open-showreel]');if(playButton)playButton.hidden=true;},{once:true});
     video.addEventListener('canplay',startPreview,{once:true});
     video.addEventListener('error',()=>console.warn('Hero preview video could not be loaded:',featured.title),{once:true});
     video.load();startPreview();
     document.addEventListener('visibilitychange',startPreview);
-    video.addEventListener('click',()=>openVideo(featured));
+    video.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>{});});
     sound.hidden=false;sound.textContent='Unmute sound';sound.setAttribute('aria-pressed','false');
     sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'Unmute sound':'Mute sound';sound.setAttribute('aria-pressed',String(!video.muted));if(!video.muted)video.play().catch(()=>{});};
   }else{
