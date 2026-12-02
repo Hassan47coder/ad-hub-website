@@ -1,6 +1,7 @@
 import {siteConfig,services,packages} from './config.js';
 import {getPortfolio,getPublicReviews,submitReview} from './supabase.js';
-const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const $=(s,r=document)=>r.querySelector(s), $=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const whatsapp=`https://wa.me/${siteConfig.contact.phoneInternational}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`;
 $$('.js-whatsapp').forEach(a=>{a.href=whatsapp;a.target='_blank';a.rel='noopener'}); $$('.js-phone').forEach(a=>a.href=`tel:${siteConfig.contact.phoneDisplay}`); $('#year').textContent=new Date().getFullYear();
 let serviceIndex=0,serviceAnimating=false,servicePointer=null,suppressServiceClick=false;
@@ -54,7 +55,6 @@ if(reviewForm){let chosenRating=5;const ratingInput=$('#reviewRating');$$('[data
 
 Object.entries(siteConfig.social).filter(([,url])=>url).forEach(([name,url])=>$('#socialLinks').insertAdjacentHTML('beforeend',`<a href="${url}" target="_blank" rel="noopener">${name}</a>`));
 let state={categories:[],videos:[],active:'Featured'};
-const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 function card(v){const media=v.video_url?`<video class="card-video" muted autoplay loop playsinline preload="metadata" poster="${esc(v.thumbnail_url||'./assets/poster.svg')}" aria-label="${esc(v.title)} preview"><source src="${esc(v.video_url)}"></video>`:`<img loading="lazy" src="${esc(v.thumbnail_url||'./assets/poster.svg')}" alt="${esc(v.title)} video thumbnail">`;return `<article class="work-card glass reveal" data-video="${esc(v.id)}"><div class="thumb">${media}<span class="play">▶</span>${v.is_demo?'<span class="demo-badge">DEMO PLACEHOLDER</span>':''}</div><div class="work-info"><small>${esc(v.category)}</small><h3>${esc(v.title)}</h3></div></article>`}
 function renderFilters(){const names=['Featured',...state.categories.map(c=>c.name)];$('#portfolioFilters').innerHTML=names.map(n=>`<button class="chip ${state.active===n?'active':''}" data-filter="${esc(n)}">${esc(n)}</button>`).join('')}
 function visible(){if(state.active!=='Featured')return state.videos.filter(v=>v.category===state.active).slice(0,6);const realEstate=state.videos.filter(v=>/real estate/i.test(v.category));const featured=state.videos.filter(v=>v.featured&&!realEstate.includes(v));return [...realEstate,...featured].slice(0,6)}
