@@ -3,7 +3,42 @@ import {getPortfolio} from './supabase.js';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const whatsapp=`https://wa.me/${siteConfig.contact.phoneInternational}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`;
 $$('.js-whatsapp').forEach(a=>{a.href=whatsapp;a.target='_blank';a.rel='noopener'}); $$('.js-phone').forEach(a=>a.href=`tel:${siteConfig.contact.phoneDisplay}`); $('#year').textContent=new Date().getFullYear();
-services.forEach(([title,text],i)=>$('#servicesGrid').insertAdjacentHTML('beforeend',`<article class="service-card glass reveal"><div class="icon">${String(i+1).padStart(2,'0')}</div><h3>${title}</h3><p>${text}</p></article>`));
+let serviceIndex=0,serviceAnimating=false,servicePointer=null;
+function renderServiceDeck(){
+ const track=$('#servicesDeckTrack');if(!track)return;
+ const count=services.length;
+ track.innerHTML=[0,1,2].map(offset=>{
+  const index=(serviceIndex+offset)%count,[title,description]=services[index];
+  return `<article class="service-deck-card glass deck-position-${offset}" data-deck-offset="${offset}" aria-hidden="${offset!==0}">
+   <div class="service-deck-top"><span class="icon">${String(index+1).padStart(2,'0')}</span><span class="deck-index">SERVICE ${String(index+1).padStart(2,'0')}</span></div>
+   <div class="service-deck-copy"><h3>${title}</h3><p>${description}</p></div>
+   <div class="service-deck-bottom"><span>AD HUB · CAPABILITIES</span><span>↗</span></div>
+  </article>`;
+ }).join('');
+ $('#servicesCounter').textContent=`${String(serviceIndex+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
+}
+function moveServiceDeck(direction){
+ if(serviceAnimating||!services.length)return;
+ serviceAnimating=true;
+ const top=$('.service-deck-card.deck-position-0');
+ if(top)top.classList.add(direction>0?'deck-leave-next':'deck-leave-prev');
+ window.setTimeout(()=>{
+  serviceIndex=(serviceIndex+direction+services.length)%services.length;
+  renderServiceDeck();serviceAnimating=false;
+ },260);
+}
+$('#servicesNext').onclick=()=>moveServiceDeck(1);
+$('#servicesPrev').onclick=()=>moveServiceDeck(-1);
+const servicesDeck=$('#servicesDeckTrack');
+servicesDeck.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;servicePointer={x:e.clientX,y:e.clientY};});
+servicesDeck.addEventListener('pointerup',e=>{
+ if(!servicePointer)return;
+ const dx=e.clientX-servicePointer.x,dy=e.clientY-servicePointer.y;servicePointer=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<42)return;
+ moveServiceDeck((dx<0||dy<0)?1:-1);
+});
+servicesDeck.addEventListener('pointercancel',()=>servicePointer=null);
+renderServiceDeck();
 packages.forEach(p=>$('#pricingGrid').insertAdjacentHTML('beforeend',`<article class="price-card glass reveal ${p.featured?'featured':''}">${p.featured?'<span class="popular">Popular format</span>':''}<h3>${p.duration}</h3><div class="price">${p.price}</div><ul class="features">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul><a class="btn ${p.featured?'btn-primary':''}" target="_blank" rel="noopener" href="${whatsapp}">Choose Package</a></article>`));
 const trust=['24 Hours Guaranteed Delivery','Professional Cinematic Visuals','AI-Powered Production','Creative Storytelling','Professional Voice Over','Custom Business Advertisements','Flexible Video Durations','Direct WhatsApp Support']; trust.forEach(t=>$('#trustGrid').insertAdjacentHTML('beforeend',`<article class="service-card glass reveal" style="min-height:150px"><div class="icon">✦</div><h3>${t}</h3></article>`));
 testimonials.forEach(t=>$('#reviewsGrid').insertAdjacentHTML('beforeend',`<article class="review glass reveal"><div class="stars" aria-label="${t.rating} out of 5 stars">${'★'.repeat(t.rating)}</div><blockquote>“${t.text}”</blockquote><strong>${t.name}</strong><span class="muted">${t.business}</span>${t.demo?'<div class="sample">Sample placeholder — not a client claim</div>':''}</article>`));
@@ -19,7 +54,39 @@ function openVideo(v){if(!v)return;$('#videoTitle').textContent=v.title;$('#vide
 function openCollection(category){$('#modalTitle').textContent=category==='All'?'Complete Portfolio':category;const vids=category==='All'?state.videos:state.videos.filter(v=>v.category===category);$('#modalGrid').innerHTML=vids.map(card).join('')||'<div class="notice">No videos in this collection yet.</div>';bindCards($('#modalGrid'));openModal('#portfolioModal')}
 function openModal(s){$(s).classList.add('open');document.body.style.overflow='hidden'}function closeAll(){$$('.modal').forEach(m=>m.classList.remove('open'));document.body.style.overflow=''}
 $('#portfolioFilters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;state.active=b.dataset.filter;render();if(state.active!=='Featured')openCollection(state.active)};$('#viewAll').onclick=()=>openCollection('All');$$('[data-close]').forEach(b=>b.onclick=closeAll);$$('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)closeAll()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
-function setHeroShowreel(){const featured=state.videos.find(v=>v.featured&&v.video_url)||state.videos.find(v=>v.video_url);const host=$('#heroShowreel');if(!host)return;const poster=featured?.thumbnail_url||'./assets/poster.svg';if(featured?.video_url){const video=document.createElement('video');video.className='hero-showreel-video';video.src=featured.video_url;video.poster=poster;video.autoplay=true;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label',featured.title+' featured video');const image=host.querySelector('img');if(image)image.replaceWith(video);$('#heroVideoTitle').textContent=featured.title;host.dataset.featuredVideo=String(featured.id);video.addEventListener('loadedmetadata',()=>{host.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;host.style.height='auto';video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`});video.play().catch(()=>{});const sound=$('#heroSoundToggle');sound.hidden=false;sound.textContent='Unmute sound';sound.setAttribute('aria-pressed','false');sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'Unmute sound':'Mute sound';sound.setAttribute('aria-pressed',String(!video.muted));if(!video.muted)video.play().catch(()=>{})}}else{$('#heroVideoTitle').textContent='Upload your first video from the admin panel';host.dataset.featuredVideo='';$('#heroSoundToggle').hidden=true}}
+function setHeroShowreel(){
+  const featured=state.videos.find(v=>v.featured&&v.video_url)||state.videos.find(v=>v.video_url);
+  const host=$('#heroShowreel');
+  if(!host)return;
+  const sound=$('#heroSoundToggle');
+  const poster=featured?.thumbnail_url||'./assets/poster.svg';
+  if(featured?.video_url){
+    const video=document.createElement('video');
+    video.className='hero-showreel-video';
+    video.src=featured.video_url;
+    video.poster=poster;
+    video.autoplay=true;video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='auto';
+    video.setAttribute('autoplay','');video.setAttribute('muted','');video.setAttribute('playsinline','');
+    video.setAttribute('aria-label',featured.title+' featured video preview');
+    const image=host.querySelector('img');
+    if(image)image.replaceWith(video);else host.prepend(video);
+    $('#heroVideoTitle').textContent=featured.title;
+    host.dataset.featuredVideo=String(featured.id);
+    video.addEventListener('loadedmetadata',()=>{host.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;host.style.height='auto';video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`},{once:true});
+    const startPreview=()=>{if(!document.hidden&&video.paused)video.play().catch(()=>{});};
+    video.addEventListener('canplay',startPreview,{once:true});
+    video.addEventListener('error',()=>console.warn('Hero preview video could not be loaded:',featured.title),{once:true});
+    video.load();startPreview();
+    document.addEventListener('visibilitychange',startPreview);
+    video.addEventListener('click',()=>openVideo(featured));
+    sound.hidden=false;sound.textContent='Unmute sound';sound.setAttribute('aria-pressed','false');
+    sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'Unmute sound':'Mute sound';sound.setAttribute('aria-pressed',String(!video.muted));if(!video.muted)video.play().catch(()=>{});};
+  }else{
+    $('#heroVideoTitle').textContent='Upload your first video from the admin panel';
+    host.dataset.featuredVideo='';
+    sound.hidden=true;
+  }
+}
 $('[data-open-showreel]').onclick=()=>{const id=$('#heroShowreel')?.dataset.featuredVideo;const first=state.videos.find(v=>String(v.id)===id)||state.videos.find(v=>v.featured&&v.video_url)||state.videos.find(v=>v.video_url);if(first)openVideo(first);else{$('#videoTitle').textContent='Ad Hub · Best Creation';$('#videoContent').innerHTML='<div class="video-frame" style="display:grid;place-items:center"><div class="notice">Your featured video will appear here as soon as you upload it in the admin panel.</div></div>';openModal('#videoModal')}};
 const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>20));$('.menu-btn').onclick=()=>$('.nav-links').classList.toggle('open');$$('.nav-links a').forEach(a=>a.onclick=()=>$('.nav-links').classList.remove('open'));
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});function observeReveals(root=document){root.querySelectorAll('.reveal').forEach(el=>observer.observe(el))}function bindVideoRatios(root=document){$('.card-video',root).forEach(video=>video.addEventListener('loadedmetadata',()=>{video.style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`;video.closest('.thumb').style.aspectRatio=`${video.videoWidth}/${video.videoHeight}`},{once:true}))}observeReveals();
