@@ -21,3 +21,59 @@
  .admin-page .auth-card{padding:24px 18px}
  .admin-page .auth-points{gap:8px}
 }
+
+
+/* Focused mobile sign-in: show the login form, not the desktop marketing intro. */
+@media(max-width:600px){
+ .admin-page #login.auth-layout{
+   display:grid;
+   grid-template-columns:minmax(0,1fr);
+   align-content:center;
+   gap:0;
+   min-height:calc(100svh - 92px);
+   width:100%;
+   padding:22px 0 34px;
+ }
+ .admin-page #login .auth-intro{display:none!important}
+ .admin-page #login .auth-card{
+   display:block;
+   width:100%;
+   max-width:none;
+   margin:0;
+   padding:28px 22px 24px;
+   border-radius:22px;
+ }
+ .admin-page #login .auth-card h2{font-size:1.9rem;margin:12px 0 5px}
+ .admin-page #login .auth-card>p{font-size:.94rem;line-height:1.5}
+ .admin-page #loginForm{
+   display:flex;
+   flex-direction:column;
+   align-items:stretch;
+   gap:18px;
+   width:100%;
+   margin-top:24px;
+ }
+ .admin-page #loginForm label{
+   display:flex!important;
+   flex-direction:column!important;
+   align-items:stretch!important;
+   gap:8px!important;
+   width:100%!important;
+   font-size:.88rem;
+ }
+ .admin-page #loginForm label input{
+   display:block!important;
+   box-sizing:border-box!important;
+   width:100%!important;
+   min-width:0!important;
+   height:52px;
+   margin:0!important;
+   padding:0 15px!important;
+   border-radius:12px;
+   font-size:16px;
+ }
+ .admin-page #loginForm .btn{width:100%;min-height:54px;margin-top:2px}
+ .admin-page #loginForm .error{margin:0}
+ .admin-page #login .auth-foot{margin-top:20px}
+ .admin-page:has(#login:not([hidden])) #logout{display:none!important}
+}
