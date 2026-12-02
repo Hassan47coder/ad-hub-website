@@ -49,3 +49,30 @@ h1,h2,h3,h4,.brand,.eyebrow,.btn{font-family:var(--font-display)}
 @media(max-width:980px){.hero-grid{display:flex;flex-direction:column;align-items:stretch}.showreel{order:-1;width:100%;max-width:760px;margin:0 auto}.hero-grid>div:first-child{order:1}.showreel-inner{aspect-ratio:16/10}.hero{padding-top:112px}}
 @media(max-width:650px){.hero{padding-top:96px}.hero-grid{gap:25px}.showreel{padding:7px;border-radius:20px}.showreel-inner{aspect-ratio:16/10;border-radius:14px}.showreel-inner>img,.showreel-inner>video{max-height:420px}.sound-toggle{right:12px;bottom:12px;padding:8px 11px;font-size:.7rem}.showreel-inner .play{width:56px;height:56px}.float-card{display:none}.work-section .portfolio-grid{grid-template-columns:1fr}.thumb{min-height:120px}.brand-lockup img{width:33px;height:33px}}
 @media(prefers-reduced-motion:reduce){.float-card,.hero-grid>div:first-child{animation:none}.work-card,.reveal{transition:none}}
+
+/* Premium swipeable capabilities deck */
+.services-deck-wrap{width:min(100%,760px);margin:0 auto;position:relative}
+.services-deck-stage{height:310px;position:relative;perspective:1200px;touch-action:pan-y;user-select:none}
+.service-deck-card{position:absolute;inset:0;border-radius:26px;padding:30px 34px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transform-origin:center center;transition:transform .42s cubic-bezier(.2,.75,.2,1),opacity .35s ease,filter .35s ease,border-color .35s ease;will-change:transform,opacity;cursor:grab;background:linear-gradient(135deg,rgba(35,27,55,.96),rgba(13,14,25,.98) 60%,rgba(39,30,51,.94));border:1px solid rgba(202,177,255,.2);box-shadow:0 24px 65px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08)}
+.service-deck-card:before{content:"";position:absolute;width:300px;height:300px;right:-100px;top:-160px;border-radius:50%;background:radial-gradient(circle,rgba(170,132,255,.25),transparent 68%);pointer-events:none}
+.service-deck-card:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,rgba(215,183,121,.85),transparent);opacity:.8}
+.service-deck-card.deck-position-0{z-index:3;transform:translateY(0) scale(1);opacity:1;filter:none}
+.service-deck-card.deck-position-1{z-index:2;transform:translateY(17px) scale(.965);opacity:.76;filter:saturate(.8)}
+.service-deck-card.deck-position-2{z-index:1;transform:translateY(33px) scale(.93);opacity:.48;filter:saturate(.65)}
+.service-deck-top,.service-deck-bottom{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.service-deck-top .icon{width:50px;height:50px;border-radius:15px;background:rgba(189,157,255,.1);border-color:rgba(189,157,255,.35);color:#d6c2ff}
+.deck-index,.service-deck-bottom{font-size:.68rem;letter-spacing:.18em;font-weight:800;color:#b7a9d2}
+.service-deck-copy{position:relative;z-index:1;max-width:570px}
+.service-deck-copy h3{font:800 clamp(1.8rem,4vw,2.7rem)/1.08 Manrope, sans-serif;letter-spacing:-.045em;margin:0 0 14px;color:#fff}
+.service-deck-copy p{max-width:520px;margin:0;color:#c4bdcf;font-size:1rem;line-height:1.65}
+.service-deck-bottom{color:#8e829f}
+.deck-leave-next{transform:translate(70px,72px) rotate(7deg) scale(.82)!important;opacity:0!important}
+.deck-leave-prev{transform:translate(-70px,72px) rotate(-7deg) scale(.82)!important;opacity:0!important}
+.services-deck-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:28px}
+.deck-control{width:48px;height:48px;border-radius:50%;border:1px solid rgba(202,177,255,.3);background:rgba(153,118,214,.09);color:#eee4ff;font-size:1.35rem;cursor:pointer;transition:transform .2s ease,background .2s ease,border-color .2s ease}
+.deck-control:hover{transform:translateY(-3px);background:rgba(153,118,214,.2);border-color:rgba(215,183,121,.65)}
+.deck-next{background:linear-gradient(135deg,#d7b779,#b48c4e);color:#17111e;border-color:transparent}
+.deck-counter{font-size:.78rem;letter-spacing:.16em;color:#c4b5dc;font-weight:800;font-variant-numeric:tabular-nums}
+.deck-hint{text-align:center;color:#8f879a;font-size:.75rem;letter-spacing:.05em;margin:12px 0 0}
+@media(max-width:650px){.services-deck-stage{height:300px}.service-deck-card{padding:23px 22px;border-radius:21px}.service-deck-copy h3{font-size:1.8rem}.service-deck-copy p{font-size:.9rem}.services-deck-controls{margin-top:23px}}
+@media(prefers-reduced-motion:reduce){.service-deck-card,.deck-control{transition:none}}
