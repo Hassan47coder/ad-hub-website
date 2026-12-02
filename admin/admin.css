@@ -89,3 +89,6 @@
 .admin-page #loginForm .error{display:block;width:100%;margin:0}
 .admin-page #logout[hidden]{display:none!important}
 @media(max-width:600px){.admin-page #login.auth-card{width:100%;max-width:none;margin:24px auto;padding:26px 20px}.admin-page .admin-shell{margin-top:24px}}
+
+/* Always-visible admin login diagnostics */
+.admin-page #loginForm .diagnostic-error{display:block!important;min-height:44px!important;margin:4px 0 0!important;padding:12px 14px!important;border:1px solid rgba(190,45,65,.28)!important;border-radius:10px!important;background:#fff0f1!important;color:#9d1730!important;font-size:13px!important;line-height:1.55!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
